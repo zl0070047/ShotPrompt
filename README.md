@@ -1,8 +1,14 @@
-# ShotPrompt 1.7.0 ｜ 影像提示词导演
+# ShotPrompt 1.8.0 ｜ 影像提示词导演
 
 ShotPrompt 是用于 Codex 的影像提示词写作工具，包含可独立安装的 Skill 和按需调用的只读智能体。它把创意、参考图和样片反馈整理成定妆图、首帧、连续镜头或局部返修提示词。无需连接生成平台，工具本身不会提交生成任务。
 
 [下载完整项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [动画画风库](.agents/skills/shotprompt/references/styles.md) · [单镜与多幕案例](.agents/skills/shotprompt/references/trials.md) · [提示词示例](.agents/skills/shotprompt/references/examples.md)
+
+## 1.8.0 · 连续短片与双语交付
+
+从[多段故事和单图续拍](.agents/skills/shotprompt/references/sequence.md)开始，按角色所知、真实尾帧和画面方位组织段落。每个剧情格都有全屏引用时段和离场触发。剧情对白与心声分开。回传样片后按[回片和字幕](.agents/skills/shotprompt/references/finish.md)检查开场露板、声画偏移、接点和口型。字幕按实录重排，留出表演空间。
+
+新增 [production.py](.agents/skills/shotprompt/scripts/production.py) 计算五格板、可选裁出独立首帧、合并校验双语 SRT、按句导出可移位的日中 ASS、检查视频元数据。Python 标准库可运行测试、计算布局和处理字幕。实际裁切及视频检查另需 FFmpeg 工具。不会自动渲染、提交平台或发布。测试用例见 [回归场景](.agents/skills/shotprompt/references/regression.md)。
 
 ## 1.7.0 · 画面与 IP 双审
 
@@ -96,6 +102,6 @@ python3 manage.py install "/已有项目的绝对路径"
 
 原始 1.0 指令、示例和 V9 资料均已收入 .agents/skills/shotprompt/references。1.1.0 新增可移植入口、独立子智能体、检查器和安装防覆盖。记录规则见 references/iteration.md。反馈文件放到发布目录之外，以免混入可分发内容。
 
-发布新版本时复制整个发布目录为新版本号，在新目录修改规则与版本并补充测试。审阅改动后运行 python3 manage.py manifest 更新完整性清单，再运行 python3 manage.py test。清单用于发现文件变化，不代替来源认证。保留原目录可随时重新打开。升级已安装项目先把旧 .agents/skills/shotprompt 和 .codex/agents/shotprompt.toml 移至项目外的独立备份后安装新版，保留用户修改。回退时同样先移出当前版本，再还原那两个路径。
+发布新版本时复制整个发布目录为新版本号，在新目录修改规则与版本并补充测试。审阅改动后运行 python3 manage.py manifest 更新完整性清单，再运行 python3 manage.py test。清单用于发现文件变化，不代替来源认证。保留原目录可随时重新打开。升级已安装项目先把旧 .agents/skills/shotprompt 和 .codex/agents/ 下的 shotprompt.toml、shotprompt_scene.toml、shotprompt_ip.toml 移至项目外的独立备份后安装新版，保留用户修改。回退时同样先移出当前版本，再还原上述目录与三个文件。
 
-检查器只覆盖基础语法与时间区间，不判断审美、动作正确性或模型实际支持。版本与参数会变化，新模型须复核。配置说明见 [Codex Skills](https://developers.openai.com/codex/skills) 与 [Custom agents](https://developers.openai.com/codex/subagents)。
+检查器只覆盖文本、布局、时间及文件元数据，不判断审美、动作正确性或模型实际支持。版本与参数会变化，新模型须复核。配置说明见 [Codex Skills](https://developers.openai.com/codex/skills) 与 [Custom agents](https://developers.openai.com/codex/subagents)。

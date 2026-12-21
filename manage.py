@@ -77,6 +77,9 @@ def test():
                 if '://' not in link and not link.startswith('#'):
                     require((doc.parent/link.split('#')[0]).is_file(),'链接失效 '+link)
     check_modules(ROOT)
+    for mod in ('sequence.md','finish.md'):
+        require(all(mod in x for x in [guide,agent,*[(ROOT/q).read_text() for q in REVIEWERS]]),'连续短片入口遗漏 '+mod)
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_production.py')],check=True)
     for mod in [m+'.md' for m in modules]+['staging.md','preview.md','delivery.md']:
         require('references/'+mod in guide and mod in agent,'入口漏接 '+mod)
     for field,term in [('标题','星港纪'),('人物','林霁'),('组织','蓝塔会'),('地标','落星城'),('道具','白鹭刃'),('招式','飞羽式'),('日语对白','青い彗星'),('配乐','ＳＫＹＦＡＬＬ'),('负面约束','林霁')]:
