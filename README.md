@@ -1,8 +1,12 @@
-# ShotPrompt 1.2.0 ｜ 影像提示词导演
+# ShotPrompt 1.2.1 ｜ 影像提示词导演
 
 把本文件所在文件夹作为独立 Codex 工作区打开。输入「用 $shotprompt 写 5 秒固定镜头，葵已经握住横杆，左手开门，只给词」。需要独立委派时输入「请让 shotprompt 智能体复核上一版，保持门把手结构，只修接触顺序」。智能体是按需调用的项目子智能体，仅读取和写作，不常驻、不自动出图。宿主如果没有自定义子智能体入口，主对话可直接读取本目录 AGENTS.md 使用相同方法。
 
-## 本版变化
+## 1.2.1 交付检查
+
+Skill 与智能体共用 references/delivery.md。默认交付无专名的可复制稿。检查已知词项时，从本目录运行 python3 .agents/skills/shotprompt/scripts/check.py names '词一' '词二' < 稿件.txt。命中会报告行号。语义、角色一致性与对白冲突仍需人工复核。新增 12 个测试覆盖不同字段、正常稿、空稿及缺少词表。
+
+## 1.2.0 变化
 
 首帧策略、环境复杂度、空间地标与精细动作写在 staging.md。叙事、变速与声音写在 rhythm.md。样片复核写在 preview.md。文件都在 .agents/skills/shotprompt/references 下。两个完整时间轴可在同目录 trials.md 查看。测试仅核对文本、安装和引用，实际镜头表现需要单独验收。
 

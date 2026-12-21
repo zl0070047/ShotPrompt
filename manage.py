@@ -51,8 +51,11 @@ def test():
         cases.append(('time '+n,body.split('\n',1)[1],False))
     guide=(ROOT/SK/'SKILL.md').read_text()
     agent=(ROOT/AG).read_text()
-    for mod in ('staging.md','rhythm.md','preview.md'):
+    for mod in ('staging.md','rhythm.md','preview.md','delivery.md'):
         require('references/'+mod in guide and mod in agent,'入口漏接 '+mod)
+    for field,term in [('标题','星港纪'),('人物','林霁'),('组织','蓝塔会'),('地标','落星城'),('道具','白鹭刃'),('招式','飞羽式'),('日语对白','青い彗星'),('配乐','ＳＫＹＦＡＬＬ'),('负面约束','林霁')]:
+        cases.append(('names 星港纪 林霁 蓝塔会 落星城 白鹭刃 飞羽式 青い彗星 skyfall','画面从远景开始。\n'+field+' '+term,False))
+    cases.extend([('names 林霁 星港纪','黄衣女孩抬手，左袖擦过横杆。',True),('names 林霁','',False),('names','空词表',False)])
     for cmd,body,want in cases:
         r=subprocess.run([sys.executable,str(ROOT/SK/'scripts/check.py'),*cmd.split()],input=body,text=True,capture_output=True)
         require((r.returncode==0)==want and 'Traceback' not in r.stderr,cmd+': '+r.stderr)

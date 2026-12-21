@@ -33,14 +33,33 @@ def mj_check(body):
                 raise ValueError('参数值有误 '+key)
     return 'V9 基础检查通过，字符数 '+str(len(body))
 
+def name_check(body,terms):
+    import unicodedata
+    def normalize(t):
+        return unicodedata.normalize('NFKC',t).casefold().strip()
+    if not body.strip() or not terms or any(not normalize(t) for t in terms):
+        raise ValueError('须提供完整稿和非空词项')
+    terms=list(dict.fromkeys(terms))
+    hits=[]
+    for i,line in enumerate(body.splitlines(),1):
+        text=normalize(line)
+        for word in terms:
+            if normalize(word) in text:
+                hits.append(f'行 {i} 命中 {word}')
+    if hits:
+        raise ValueError(chr(10).join(hits))
+    return f'未命中给定的 {len(terms)} 个词项，仍需人工复核'
+
 if __name__=='__main__':
     try:
         s=sys.stdin.read()
-        if sys.argv[1:]==['mj']:
+        if sys.argv[1:2]==['names']:
+            print(name_check(s,sys.argv[2:]))
+        elif sys.argv[1:]==['mj']:
             print(mj_check(s))
         elif len(sys.argv)==3 and sys.argv[1]=='time':
             print(time_check(s,sys.argv[2]))
         else:
-            raise ValueError('usage: check.py mj | check.py time SECONDS')
+            raise ValueError('usage: check.py mj | check.py time SECONDS | check.py names TERM ...')
     except (ValueError,ArithmeticError) as err:
         sys.exit(str(err))
