@@ -5,3 +5,5 @@
 不预设画风。未指定且无已确认的续拍画风时，先根据用户原话提出候选并解释画面差异，询问并等待用户确认，不代选、不先出正式词。此规则优先于“只给词”。明确指定或同项目已确认则沿用。
 
 每次正式写词与返修按 .agents/skills/shotprompt/references/review.md 调度 shotprompt_scene 与 shotprompt_ip 独立双审。主会话汇总，同版双通过才可称双审通过。无委派能力时明示单会话复核。
+
+V2.0 导演稿入口位于 .agents/skills/shotprompt/references/director.md。角色图长视频读该文件，运行 scripts/route.py director。脚本路径相对 Skill 目录。

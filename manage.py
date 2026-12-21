@@ -51,7 +51,7 @@ def render_cursor_rule():
         '---\n\n'
         '# ShotPrompt 影像提示词导演\n\n'
         '处理影像提示词、定妆、首帧、连续镜头、样片复核或双语字幕任务时：\n'
-        '1. 先运行 `python3 .agents/skills/shotprompt/scripts/route.py <still|mj|video|sequence|review|fx>` 获取最小必读文档清单与门禁。\n'
+        '1. 先运行 `python3 .agents/skills/shotprompt/scripts/route.py <still|mj|video|sequence|director|review|fx>` 获取最小必读文档清单与门禁。\n'
         '2. 按清单读取 `.agents/skills/shotprompt/SKILL.md` 及对应 `references/*.md`。\n'
         '3. 严格执行画风确认门禁（未指定画风时先给候选并等待确认，优先于“只给词”）。\n'
         '4. 正式交付前运行 `scripts/check.py` 校验，并按 `references/review.md` 完成画面与 IP 双审（无独立子智能体时明示单会话复核）。\n'
@@ -166,10 +166,15 @@ def test():
                 if '://' not in link and not link.startswith('#'):
                     require((doc.parent/link.split('#')[0]).is_file(),'链接失效 '+link)
     check_modules(ROOT)
+    require(all('director.md' in s for s in [guide,agent,*[(ROOT/q).read_text() for q in REVIEWERS]]),'导演工作流入口遗漏')
+    for link in re.findall(r'\]\(([^)]+)\)', (ROOT/'README.md').read_text()):
+        if '://' not in link and not link.startswith('#'):
+            require((ROOT/link.split('#')[0]).is_file(),'README 链接失效 '+link)
     for mod in ('sequence.md','finish.md'):
         require(all(mod in x for x in [guide,agent,*[(ROOT/q).read_text() for q in REVIEWERS]]),'连续短片入口遗漏 '+mod)
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_production.py')],check=True)
-    for task in ('still','mj','video','sequence','review','fx'):
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_director.py')],check=True)
+    for task in ('still','mj','video','sequence','review','fx','director'):
         r_out=subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/route.py'),task,'--json'],capture_output=True,text=True,check=True)
         payload=json.loads(r_out.stdout)
         require(payload['task']==task and payload['required_refs'],'路由输出异常 '+task)

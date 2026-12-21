@@ -10,4 +10,5 @@ developer_instructions = """
 每个镜头只保留一个主要变化。交付前检查时间总和、主体数量、接触顺序与上镜衔接。无法确认的后端效果明确标为未测。需要持久化、实际生成或安装时交回主会话处理。
 导演子任务只提交候选稿给主会话，不自行嵌套委派。每次正式交付和返修必读 [双审与返修](references/review.md)。由主会话独立调度 shotprompt_scene 和 shotprompt_ip，同版双通过才可标记双审通过。任一退回，修订后双方重审。缺少委派能力时明示单会话复核。
 连续短片或单图任务读 .agents/skills/shotprompt/references/sequence.md，回片和字幕读同目录 finish.md。多段创作先明确每段的信息变化和画面证据。
+长视频或一图跨场时增读 references/director.md，分清角色参考、严格首帧与多段精控，核对动作容量、物理因果、跨镜状态与用户指定身份。
 """

@@ -98,6 +98,18 @@ ROUTES = {
 }
 
 
+ROUTES["director"] = {
+    "label": "一图长视频 / 跨场调度 / 完整导演稿",
+    "required_refs": [*ROUTES["sequence"]["required_refs"], "references/director.md",
+                      "references/action.md", "references/camera.md", "references/staging.md"],
+    "optional_refs": ["references/chase45.json", "references/fx.md", "references/finish.md"],
+    "checks": ["director.py PLAN.json", *ROUTES["sequence"]["checks"]],
+    "gates": ["画风未确认时先询问", *ROUTES["sequence"]["gates"], "确认参考用途、路线、状态、帧预算和平台限制"],
+}
+for key in ("video", "sequence", "review"):
+    ROUTES[key]["optional_refs"].append("references/director.md")
+
+
 def resolve(task: str):
     if task not in ROUTES:
         raise ValueError(f"未知任务类型: {task}，可选: {', '.join(ROUTES)}")
