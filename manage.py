@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 SK=Path('.agents/skills/shotprompt')
 AG=Path('.codex/agents/shotprompt.toml')
+REVIEWERS=tuple(AG.with_name('shotprompt_'+role+'.toml') for role in ('scene','ip'))
+TARGETS=(SK,AG,*REVIEWERS)
 def require(ok,msg):
     if not ok: raise SystemExit(msg)
 def digest(f): return hashlib.sha256(f.read_bytes()).hexdigest()
@@ -16,24 +18,30 @@ def verify():
 def install(dest):
     verify()
     require(dest.is_dir(),'目标须为已存在的项目文件夹')
-    for p in (SK,AG):
+    for p in TARGETS:
         for d in [p,*p.parents]:
             require(not (dest/d).is_symlink(),'目标含符号链接，停止')
         require(not (dest/p).exists(),'保留已有版本，停止安装 '+str(dest/p))
-    for p in (SK,AG):
+    for p in TARGETS:
         (dest/p).parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=dest) as tmp:
         t=Path(tmp)
         shutil.copytree(ROOT/SK,t/'skill',ignore=shutil.ignore_patterns('__pycache__','.DS_Store'))
-        shutil.copy2(ROOT/AG,t/'agent')
-        (t/'skill').rename(dest/SK)
+        for p in TARGETS[1:]:
+            shutil.copy2(ROOT/p,t/p.name)
+        staged=[(t/'skill',dest/SK)]+[(t/p.name,dest/p) for p in TARGETS[1:]]
+        moved=[]
         try:
-            (t/'agent').rename(dest/AG)
-        except Exception:
-            (dest/SK).rename(t/'skill')
+            for source,target in staged:
+                require(not target.exists() and not target.is_symlink(),'目标已变化')
+                source.rename(target)
+                moved.append((source,target))
+            for p in [*files(ROOT/SK),*(ROOT/a for a in TARGETS[1:])]:
+                require(digest(p)==digest(dest/p.relative_to(ROOT)),'安装校验失败')
+        except (Exception,SystemExit):
+            for source,target in reversed(moved):
+                target.rename(source)
             raise
-    for p in [*files(ROOT/SK), ROOT/AG]:
-        require(digest(p)==digest(dest/p.relative_to(ROOT)),'安装校验失败')
 def test():
     verify()
     cases=[('time 5','0–1.5 秒\n1.5–5 秒',True),('time 5','0–1 秒\n2–5 秒',False),
@@ -91,6 +99,20 @@ def test():
     cases.extend(('line',b,True) for b in samples)
     cases.extend(('line','前'+sep+'后',False) for sep in '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
     cases.extend([('line',' ',False),('line','正文\n',False),('mj','图\n--v 9',False),('line','0–2 秒，停步。2–5 秒，起跳。',True)])
+    review=(ROOT/SK/'references/review.md').read_text()
+    for path in REVIEWERS:
+        cfg=(ROOT/path).read_text()
+        require('name = "'+path.stem+'"' in cfg and 'sandbox_mode = "read-only"' in cfg and 'review.md' in cfg,'审查员配置不完整')
+        require(path.stem in review and all(path.stem in x and 'review.md' in x for x in (agent,guide)),'双审漏接')
+    speech='speech 林霁 リン -- 蓝塔会 SKYFALL'
+    for text,ok in [('对白「リン、待って！」同步字幕「林霁，等等！」',True),
+                    ('上排第一格林霁的正脸。对白「林霁！」',False),
+                    ('林霁对白「快走！」',False),('心声「林霁。」',False),
+                    ('对白「林霁，蓝塔会来了。」',False),('对白「ＳＫＹＦＡＬＬ」',False),
+                    ('字幕说明「林霁」',False),('对白「林霁」画右林霁转头。',False),
+                    ('对白「林霁',False),('对白「林霁」',True)]:
+        cases.append((speech,text,ok))
+    cases.extend([('speech --','对白「林霁」',False),('speech 林霁 -- 林霁','对白「林霁」',False)])
     for cmd,body,want in cases:
         r=subprocess.run([sys.executable,str(ROOT/SK/'scripts/check.py'),*cmd.split()],input=body,text=True,capture_output=True)
         require((r.returncode==0)==want and 'Traceback' not in r.stderr,cmd+': '+r.stderr)
@@ -103,6 +125,15 @@ def test():
         try: install(d)
         except SystemExit as err: require('保留已有版本' in str(err),'错误拒绝')
         else: raise SystemExit('重复安装未阻止')
+    with tempfile.TemporaryDirectory() as tmp:
+        d=Path(tmp)
+        path=d/REVIEWERS[-1]
+        path.parent.mkdir(parents=True)
+        path.write_text('keep')
+        try: install(d)
+        except SystemExit: pass
+        else: raise SystemExit('审查员覆盖未阻止')
+        require(path.read_text()=='keep' and not any((d/p).exists() for p in TARGETS[:-1]),'部分安装')
     print(f'{len(cases)} 个文本用例通过，7 个模块、27 项技法、引用、安装和防覆盖检查通过')
 if __name__=='__main__':
     args=sys.argv[1:]

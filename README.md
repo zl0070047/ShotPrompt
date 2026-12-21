@@ -1,8 +1,19 @@
-# ShotPrompt 1.6.0 ｜ 影像提示词导演
+# ShotPrompt 1.7.0 ｜ 影像提示词导演
 
 ShotPrompt 是用于 Codex 的影像提示词写作工具，包含可独立安装的 Skill 和按需调用的只读智能体。它把创意、参考图和样片反馈整理成定妆图、首帧、连续镜头或局部返修提示词。无需连接生成平台，工具本身不会提交生成任务。
 
 [下载完整项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [动画画风库](.agents/skills/shotprompt/references/styles.md) · [单镜与多幕案例](.agents/skills/shotprompt/references/trials.md) · [提示词示例](.agents/skills/shotprompt/references/examples.md)
+
+## 1.7.0 · 画面与 IP 双审
+
+正式提示词交付前，主会话把同一稿件和原始素材交给两位只读审查员。详见[审查职责与返修规则](.agents/skills/shotprompt/references/review.md)。
+
+| 审查员 | 需要回答的问题 | 退回示例 |
+|---|---|---|
+| shotprompt_scene | 画面如何开始，动作怎样发生，下一镜能否接上？ | 画面右侧与角色右手混淆，已落水的羽毛再次落水 |
+| shotprompt_ip | 指令里有无专名，图中有哪些可识别设计？ | 上排参考说明直接写角色姓名，误把发言人标签当对白 |
+
+剧情对白及其同步字幕可用人名。正文写「画左短发女孩望向门外」，对白可说「小禾，回来！」。检查器只按明确标记区分，语义与图片仍需复核。任一退回均须修订并重新双审。缺图标记待核。没有独立运行入口时只能做单会话复核。不会自动访问生成平台。
 
 ## 1.6.0 · 七个创作模块
 
@@ -66,7 +77,7 @@ Skill 与智能体共用 references/delivery.md。默认交付无专名的可复
 
 ## 安装到另一个项目
 
-整个文件夹包括隐藏目录 .agents 和 .codex。保持原样复制。独立目录已经按项目格式布置。安装到其他项目时，进入本目录后用 Python 3.9 以上版本运行下列命令，替换引号内的示例路径。无需第三方包。只在目标写入本 Skill 与本智能体，不修改目标项目 AGENTS.md。遇到同名文件会停止。
+整个文件夹包括隐藏目录 .agents 和 .codex。保持原样复制。独立目录已经按项目格式布置。安装到其他项目时，进入本目录后用 Python 3.9 以上版本运行下列命令，替换引号内的示例路径。无需第三方包。只在目标写入本 Skill、导演与两名审查员，不修改目标项目 AGENTS.md。遇到同名文件会停止。
 
 ```sh
 python3 manage.py test

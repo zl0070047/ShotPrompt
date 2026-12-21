@@ -56,11 +56,28 @@ def name_check(body,terms):
         raise ValueError(chr(10).join(hits))
     return f'未命中给定的 {len(terms)} 个词项，仍需人工复核'
 
+def speech_check(body, args):
+    if args.count('--') != 1 or len(args)<2 or not body.strip():
+        raise ValueError('speech 人名 ... -- 其他词项 ... 需要非空稿件和词表')
+    pos=args.index('--')
+    people, other=args[:pos],args[pos+1:]
+    # Only mark confirmed spoken text and paired translations in the audit copy.
+    outside=re.sub(r'(?:对白|同步字幕)「[^「」\r\n]+」','□',body)
+    issues=[]
+    for text,terms in ((outside,people),(body,other)):
+        if terms:
+            try: name_check(text,terms)
+            except ValueError as err: issues.append(str(err))
+    if issues: raise ValueError(chr(10).join(issues))
+    return '未发现越界词项，仍需核对发声、字幕及图像'
+
 if __name__=='__main__':
     try:
         s=sys.stdin.read()
         if sys.argv[1:2]==['names']:
             print(name_check(s,sys.argv[2:]))
+        elif sys.argv[1:2]==['speech']:
+            print(speech_check(s,sys.argv[2:]))
         elif sys.argv[1:]==['line']:
             print(line_check(s))
         elif sys.argv[1:]==['mj']:
@@ -68,6 +85,6 @@ if __name__=='__main__':
         elif len(sys.argv)==3 and sys.argv[1]=='time':
             print(time_check(s,sys.argv[2]))
         else:
-            raise ValueError('usage: check.py line | check.py mj | check.py time SECONDS | check.py names TERM ...')
+            raise ValueError('usage: check.py line | check.py mj | check.py time SECONDS | check.py names TERM ... | check.py speech NAME ... -- TERM ...')
     except (ValueError,ArithmeticError) as err:
         sys.exit(str(err))
