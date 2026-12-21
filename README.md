@@ -1,4 +1,48 @@
-# ShotPrompt 1.5.0 ｜ 影像提示词导演
+# ShotPrompt 1.6.0 ｜ 影像提示词导演
+
+ShotPrompt 是用于 Codex 的影像提示词写作工具，包含可独立安装的 Skill 和按需调用的只读智能体。它把创意、参考图和样片反馈整理成定妆图、首帧、连续镜头或局部返修提示词。无需连接生成平台，工具本身不会提交生成任务。
+
+[下载完整项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [动画画风库](.agents/skills/shotprompt/references/styles.md) · [单镜与多幕案例](.agents/skills/shotprompt/references/trials.md) · [提示词示例](.agents/skills/shotprompt/references/examples.md)
+
+## 1.6.0 · 七个创作模块
+
+一次安装，按需组合。下表编号沿用原图阅读顺序，B 表示基础特效，I 表示进阶冲击，M 表示运镜与笔触。三组共 27 项。画风编号另计。声音设计和补充的衔接方法不计入原卡数量。
+
+| 模块 | 可以单独委托的任务 | 原卡编号 |
+|---|---|---|
+| [画风与笔触](.agents/skills/shotprompt/references/styles.md) | 比较同一场景的两种画法，等待选择 | M04, M05, M07, M08 |
+| [动作与表演](.agents/skills/shotprompt/references/action.md) | 只修格挡时的支撑脚和卸力方向 | I02, M06 |
+| [景别与运镜](.agents/skills/shotprompt/references/camera.md) | 固定人物动作，只改机位和落幅 | M01, M02 |
+| [转场与衔接](.agents/skills/shotprompt/references/transition.md) | 让前后两镜同向衔接，或设计镜内过渡 | M03 |
+| [特效与材料](.agents/skills/shotprompt/references/fx.md) | 让尘土从鞋后扬起，保持接触点可见 | B01, B02, B03, B04, B05, B06, B07, B08, B09, I03, I04, I05, I06, I07, I08, I09 |
+| [时间与节奏](.agents/skills/shotprompt/references/timing.md) | 修正过冲与停顿，保持总时长 | I01, M09 |
+| [声音与同步](.agents/skills/shotprompt/references/sound.md) | 保留环境与拟音，删除配乐 | 补充模块 |
+
+> 用 $shotprompt 只调整上一版的转场。保留已确认的画风、动作、对白和总时长，把急甩改成同一空间内的连续移焦，给我一条单行替换稿。
+
+[导演总则](.agents/skills/shotprompt/references/directing.md) 负责组合。旧版 rhythm.md 保留为导航页。上述内容是创作参考，测试只验证结构和文本，不保证生成效果。
+
+## 快速开始
+
+下载后解压，直接用 Codex 打开含有 `manage.py` 的目录即可使用项目配置。也可以通过 Git 获取并运行离线测试。测试和跨项目安装需要 Python 3.9 或以上版本，仅使用标准库。
+
+```sh
+git clone https://github.com/zl0070047/ShotPrompt.git
+cd ShotPrompt
+python3 manage.py test
+```
+
+### 试一次画风选择
+
+> 用 $shotprompt 设计一个 5 秒动画镜头。雨停了，末班车刚开走，站台上的人把伞重新撑开。
+
+先比较候选画风，选定后再写正式提示词。也可以直接指定画法。
+
+> 用 $shotprompt 按 03-06 写这个镜头的单幅首帧和 5 秒视频提示词。分别给出，每条连续单行。
+
+复制区默认使用可见特征描述人物与动作，保留已确认的画风。项目中存放的是文字规则和画法描述，使用自己的参考素材即可。
+
+## 在 Codex 中使用
 
 把本文件所在文件夹作为独立 Codex 工作区打开。输入「用 $shotprompt 写 5 秒固定镜头，葵已经握住横杆，左手开门，只给词」。需要独立委派时输入「请让 shotprompt 智能体复核上一版，保持门把手结构，只修接触顺序」。智能体是按需调用的项目子智能体，仅读取和写作，不常驻、不自动出图。宿主如果没有自定义子智能体入口，主对话可直接读取本目录 AGENTS.md 使用相同方法。
 
@@ -18,7 +62,7 @@ Skill 与智能体共用 references/delivery.md。默认交付无专名的可复
 
 ## 1.2.0 变化
 
-首帧策略、环境复杂度、空间地标与精细动作写在 staging.md。叙事、变速与声音写在 rhythm.md。样片复核写在 preview.md。文件都在 .agents/skills/shotprompt/references 下。两个完整时间轴可在同目录 trials.md 查看。测试仅核对文本、安装和引用，实际镜头表现需要单独验收。
+首帧策略、环境复杂度、空间地标与精细动作写在 staging.md。叙事和变速见 timing.md，声音见 sound.md。样片复核写在 preview.md。文件都在 .agents/skills/shotprompt/references 下。两个完整时间轴可在同目录 trials.md 查看。测试仅核对文本、安装和引用，实际镜头表现需要单独验收。
 
 ## 安装到另一个项目
 

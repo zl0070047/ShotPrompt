@@ -51,7 +51,25 @@ def test():
         cases.append(('time '+n,body.split('\n',1)[1],False))
     guide=(ROOT/SK/'SKILL.md').read_text()
     agent=(ROOT/AG).read_text()
-    for mod in ('styles.md','staging.md','rhythm.md','preview.md','delivery.md'):
+    modules = ['styles', 'action', 'camera', 'transition', 'fx', 'timing', 'sound']
+    owners = ['fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'timing', 'action', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'camera', 'camera', 'transition', 'styles', 'styles', 'action', 'styles', 'styles', 'timing']
+    expected = ['火焰作画', '流体作画', '雷电作画', '气流作画', '烟尘作画', '爆炸作画', '碎片作画', '斩击特效', '冲击波', '黑白冲击帧', '涂抹帧与残影', '中村丰方块碎块', '金田伊功锯齿火', '冲击波气压环', '霸气黑红裂雷', '新月墨痕斩击', '板野马戏团弹幕', '压迫尘浪烟爆', '背景作画旋转', '极度透视压缩', '急甩镜头切场', '压感G笔与枯笔', '村田式密排阴影', '软管弹性', '九十年代胶片光晕', '清晰剪影定格', '顿帧与过冲回弹']
+    def check_modules(root):
+        refs=root/SK/'references'
+        seen={}
+        for mod in modules:
+            body=(refs/(mod+'.md')).read_text()
+            require(len(body)>200,'模块缺少内容 '+mod)
+            for key,label,desc in re.findall(r'^### ([BIM]\d{2}) (.+)\n\n(.+)$',body,re.M):
+                require(key not in seen and len(desc)>5,'技法重复或缺少说明 '+key)
+                seen[key]=(mod,label)
+        require(seen=={'BIM'[i//9]+str(i%9+1).zfill(2):(m,expected[i]) for i,m in enumerate(owners)},'原卡编号、名称或归属错误')
+        for doc in [*refs.glob('*.md'),root/SK/'SKILL.md']:
+            for link in re.findall(r'\]\(([^)]+)\)',doc.read_text()):
+                if '://' not in link and not link.startswith('#'):
+                    require((doc.parent/link.split('#')[0]).is_file(),'链接失效 '+link)
+    check_modules(ROOT)
+    for mod in [m+'.md' for m in modules]+['staging.md','preview.md','delivery.md']:
         require('references/'+mod in guide and mod in agent,'入口漏接 '+mod)
     for field,term in [('标题','星港纪'),('人物','林霁'),('组织','蓝塔会'),('地标','落星城'),('道具','白鹭刃'),('招式','飞羽式'),('日语对白','青い彗星'),('配乐','ＳＫＹＦＡＬＬ'),('负面约束','林霁')]:
         cases.append(('names 星港纪 林霁 蓝塔会 落星城 白鹭刃 飞羽式 青い彗星 skyfall','画面从远景开始。\n'+field+' '+term,False))
@@ -81,10 +99,11 @@ def test():
     with tempfile.TemporaryDirectory() as tmp:
         d=Path(tmp)
         install(d)
+        check_modules(d)
         try: install(d)
         except SystemExit as err: require('保留已有版本' in str(err),'错误拒绝')
         else: raise SystemExit('重复安装未阻止')
-    print(f'{len(cases)} 个文本用例通过，引用、安装和防覆盖检查通过')
+    print(f'{len(cases)} 个文本用例通过，7 个模块、27 项技法、引用、安装和防覆盖检查通过')
 if __name__=='__main__':
     args=sys.argv[1:]
     if args==['test']: test()
