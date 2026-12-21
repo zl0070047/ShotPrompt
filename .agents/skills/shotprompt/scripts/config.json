@@ -1,0 +1,48 @@
+{
+  "mj": {
+    "default_version": 9,
+    "max_length": 4096,
+    "forbidden_flags": ["oref", "ow", "cref", "cw", "q", "quality", "turbo", "niji"],
+    "numeric_ranges": {
+      "s": [0, 1000],
+      "stylize": [0, 1000],
+      "sw": [0, 1000],
+      "iw": [0, 3],
+      "v": [9, 9],
+      "version": [9, 9]
+    }
+  },
+  "ass": {
+    "play_res_x": 1920,
+    "play_res_y": 1080,
+    "default_preset": "macos",
+    "presets": {
+      "macos": {
+        "jp_font": "Hiragino Sans",
+        "cn_font": "PingFang SC"
+      },
+      "windows": {
+        "jp_font": "Yu Gothic UI",
+        "cn_font": "Microsoft YaHei"
+      },
+      "linux": {
+        "jp_font": "Noto Sans CJK JP",
+        "cn_font": "Noto Sans CJK SC"
+      }
+    },
+    "styles": {
+      "JP": {
+        "size": 43,
+        "outline": 3,
+        "y_bottom": 935,
+        "y_top": 82
+      },
+      "CN": {
+        "size": 54,
+        "outline": 4,
+        "y_bottom": 994,
+        "y_top": 141
+      }
+    }
+  }
+}

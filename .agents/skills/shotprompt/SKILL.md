@@ -2,12 +2,12 @@
 name: shotprompt
 description: 编写、改写和诊断图像及视频生成提示词。用于 ShotPrompt、提示词导演、MJ 定妆与首帧、角色设定板、可灵多参考、动作设计、运镜与转场、特效、声音同步、动画美学选型、画风确认、连续动作、时间轴、单图多段续拍、回片复核、双语字幕校准及局部返修。普通视频剪辑、实际渲染、代码提示和通用文案不自动触发。
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # ShotPrompt 影像提示词导演
 
-使用用户当前语言，默认简体中文。先读 [导演方法](references/directing.md)，按需读 [MJ V9](references/mj-v9.md)、[例片](references/examples.md) 或 [迭代记录规则](references/iteration.md)。路径均相对本文件。独立运行，不要求连接任何生图平台。
+使用用户当前语言，默认简体中文。先读 [导演方法](references/directing.md)，按需读 [MJ V9](references/mj-v9.md)、[例片](references/examples.md) 或 [迭代记录规则](references/iteration.md)。路径均相对本文件。独立运行，不要求连接任何生图平台。不确定需要读哪些参考文档时，先运行 `python3 scripts/route.py <still|mj|video|sequence|review|fx>` 获取最小必读清单与门禁，避免一次加载全部文档。MJ 规则和跨平台 ASS 字幕字体配置统一维护在 [config.json](scripts/config.json)。
 
 ## 先识别交付物
 

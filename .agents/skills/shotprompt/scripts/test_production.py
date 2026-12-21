@@ -2,6 +2,7 @@ import unittest, tempfile, argparse
 from unittest.mock import patch
 from pathlib import Path
 import production as p
+import route as r
 
 class Cases(unittest.TestCase):
     cue='1\n00:00:00,100 --> 00:00:01,200\n待て。\n等等。'
@@ -34,7 +35,16 @@ class Cases(unittest.TestCase):
         text=p.make_ass(cues,[1])
         self.assertIn(r'{\pos(960,82)}待て。',text)
         self.assertIn(r'{\pos(960,141)}等等。',text)
+        self.assertIn('Style: JP,Hiragino Sans,43,',text)
+        self.assertIn('Style: CN,PingFang SC,54,',text)
         self.assertEqual(text.count('Dialogue:'),2)
+        win_text=p.make_ass(cues,[],preset='windows')
+        self.assertIn('Style: JP,Yu Gothic UI,43,',win_text)
+        self.assertIn('Style: CN,Microsoft YaHei,54,',win_text)
+        custom_text=p.make_ass(cues,[],preset='linux',font_jp='Source Han Sans JP',font_cn='Source Han Sans SC')
+        self.assertIn('Style: JP,Source Han Sans JP,43,',custom_text)
+        self.assertIn('Style: CN,Source Han Sans SC,54,',custom_text)
+        with self.assertRaises(ValueError): p.make_ass(cues,[],preset='unknown')
         with self.assertRaises(ValueError): p.make_ass(cues,[2])
         with self.assertRaises(ValueError): p.make_ass([(10,100,'{bad}','好')],[])
     def test_video(self):
@@ -44,5 +54,11 @@ class Cases(unittest.TestCase):
         with patch.object(p,'probe',return_value=[v,sound]): p.video(a)
         for bad in [[v],[dict(v,nb_frames='361'),sound],[v,dict(sound,duration='14')],[dict(v,avg_frame_rate='25/1'),sound]]:
             with patch.object(p,'probe',return_value=bad), self.assertRaises(ValueError): p.video(a)
+    def test_route(self):
+        for task in ('still','mj','video','sequence','review','fx'):
+            data=r.resolve(task)
+            self.assertTrue(data['required_refs'])
+            self.assertTrue(data['gates'])
+        with self.assertRaises(ValueError): r.resolve('nonexistent')
 
 if __name__=='__main__': unittest.main()

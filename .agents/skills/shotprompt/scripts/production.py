@@ -3,6 +3,11 @@ import argparse, json, re, subprocess, sys
 from fractions import Fraction
 from pathlib import Path
 
+CONFIG_PATH = Path(__file__).resolve().with_name('config.json')
+
+def load_ass_config():
+    return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))['ass']
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -37,7 +42,7 @@ def millis(t):
 
 def read_srt(body,limit):
     cues=[]
-    for n,block in enumerate(re.split(r'\n[ \t]*\n',body.strip()),1):
+    for n,block in enumerate(re.split(r'\n[ \t]*\n',body.lstrip('\ufeff').strip()),1):
         lines=block.splitlines()
         check(len(lines)==4 and lines[0]==str(n) and all(t.strip() for t in lines[2:]),
               f'第 {n} 条须连续编号并有两行字幕')
@@ -52,20 +57,30 @@ def stamp(ms):
 def ass_stamp(cs):
     return f'{cs//360000}:{cs//6000%60:02}:{cs//100%60:02}.{cs%100:02}'
 
-def make_ass(cues,top):
+def make_ass(cues,top,preset=None,font_jp=None,font_cn=None):
+    cfg=load_ass_config()
+    preset_name=preset or cfg['default_preset']
+    check(preset_name in cfg['presets'],'未知字体预设 '+str(preset_name))
+    fonts=cfg['presets'][preset_name]
+    jp_font=font_jp or fonts['jp_font']
+    cn_font=font_cn or fonts['cn_font']
     check(all(1<=n<=len(cues) for n in top),'上移字幕编号不存在')
-    lines=['[Script Info]','ScriptType: v4.00+','PlayResX: 1920','PlayResY: 1080',
+    res_x,res_y=cfg['play_res_x'],cfg['play_res_y']
+    center_x=res_x//2
+    jp_style,cn_style=cfg['styles']['JP'],cfg['styles']['CN']
+    lines=['[Script Info]','ScriptType: v4.00+',f'PlayResX: {res_x}',f'PlayResY: {res_y}',
            'ScaledBorderAndShadow: yes','WrapStyle: 2','','[V4+ Styles]',
            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding']
-    for lang,font,size,edge in [('JP','Hiragino Sans',43,3),('CN','PingFang SC',54,4)]:
-        lines.append(f'Style: {lang},{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,1,0,1,{edge},2,5,0,0,0,1')
+    for lang,font,st in [('JP',jp_font,jp_style),('CN',cn_font,cn_style)]:
+        lines.append(f"Style: {lang},{font},{st['size']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,1,0,1,{st['outline']},2,5,0,0,0,1")
     lines.extend(['','[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'])
     for i,(s,e,j,c) in enumerate(cues,1):
         start,end=(s+5)//10,(e+5)//10
         check(end>start,'字幕短于 ASS 时间精度')
-        for lang,y,t in [('JP',82 if i in top else 935,j),('CN',141 if i in top else 994,c)]:
+        for lang,st,t in [('JP',jp_style,j),('CN',cn_style,c)]:
+            y=st['y_top'] if i in top else st['y_bottom']
             check(not any(ch in t for ch in '{}\\'),'ASS 仅接受纯文本，请先检查控制符')
-            lines.append(f'Dialogue: 0,{ass_stamp(start)},{ass_stamp(end)},{lang},,0,0,0,,{{\\pos(960,{y})}}{t}')
+            lines.append(f'Dialogue: 0,{ass_stamp(start)},{ass_stamp(end)},{lang},,0,0,0,,{{\\pos({center_x},{y})}}{t}')
     return '\n'.join(lines)+'\n'
 
 def captions(a):
@@ -80,14 +95,17 @@ def captions(a):
             check(not cues or cues[-1][1]<=start+shift,'跨段字幕重叠或顺序错误')
             cues.append((start+shift,end+shift,jp,cn))
     check(0<=a.tail<=a.seconds and cues[-1][1]<=limit-round(a.tail*1000),'侵入片尾留白')
-    if a.top:
-        check(a.ass,'上移仅支持 --ass')
+    preset=getattr(a,'preset',None)
+    font_jp=getattr(a,'font_jp',None)
+    font_cn=getattr(a,'font_cn',None)
+    if a.top or preset or font_jp or font_cn:
+        check(a.ass,'上移和字体参数仅支持 --ass')
     if a.ass:
-        text=make_ass(cues,a.top)
+        text=make_ass(cues,a.top,preset=preset,font_jp=font_jp,font_cn=font_cn)
         with open(a.ass,'x',encoding='utf-8-sig') as f:
             f.write(text)
     if a.out:
-        with open(a.out,'x',encoding='utf-8') as f:
+        with open(a.out,'x',encoding='utf-8-sig') as f:
             for i,(s,e,j,c) in enumerate(cues,1):
                 f.write(f'{i}\n{stamp(s)} --> {stamp(e)}\n{j}\n{c}\n\n')
     print(f'{len(cues)} 条双行字幕，末尾无字幕 {(limit-cues[-1][1])/1000:.3f} 秒。语言、语义、听感和避挡须另验')
@@ -124,6 +142,9 @@ if __name__=='__main__':
     output.add_argument('--out')
     output.add_argument('--ass')
     c.add_argument('--top',nargs='+',type=int,default=[])
+    c.add_argument('--preset',choices=['macos','windows','linux'],default=None,help='ASS 平台字体预设')
+    c.add_argument('--font-jp',dest='font_jp',default=None,help='自定义 ASS 日文字体')
+    c.add_argument('--font-cn',dest='font_cn',default=None,help='自定义 ASS 中文字体')
     c.set_defaults(run=captions)
     v=sub.add_parser('video')
     v.add_argument('path')

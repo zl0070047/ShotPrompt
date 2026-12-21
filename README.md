@@ -1,8 +1,14 @@
-# ShotPrompt 1.8.0 ｜ 影像提示词导演
+# ShotPrompt 1.9.0 ｜ 影像提示词导演
 
-ShotPrompt 是用于 Codex 的影像提示词写作工具，包含可独立安装的 Skill 和按需调用的只读智能体。它把创意、参考图和样片反馈整理成定妆图、首帧、连续镜头或局部返修提示词。无需连接生成平台，工具本身不会提交生成任务。
+ShotPrompt 是用于 Codex（并支持一键安装至 Claude Code / Cursor）的影像提示词写作工具，包含可独立安装的 Skill 和按需调用的只读智能体。它把创意、参考图和样片反馈整理成定妆图、首帧、连续镜头或局部返修提示词。无需连接生成平台，工具本身不会提交生成任务。
 
 [下载完整项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [动画画风库](.agents/skills/shotprompt/references/styles.md) · [单镜与多幕案例](.agents/skills/shotprompt/references/trials.md) · [提示词示例](.agents/skills/shotprompt/references/examples.md)
+
+## 1.9.0 · 任务路由、配置外置与多工具安装
+
+- **轻量任务路由（[route.py](.agents/skills/shotprompt/scripts/route.py)）**：把 6 类高频任务（`still` / `mj` / `video` / `sequence` / `review` / `fx`）映射到最小必读参考清单、必跑检查命令与强制门禁，支持 `--json` 输出，降低长上下文开销与漏读风险。
+- **配置外置化（[config.json](.agents/skills/shotprompt/scripts/config.json)）**：将 MJ 参数版本、长度上限、禁用标志与数值区间从 `check.py` 抽离；将 ASS 字幕分辨率、坐标与跨平台字体预设（`macos` / `windows` / `linux`）从 `production.py` 抽离，`production.py srt --ass` 新增 `--preset`、`--font-jp`、`--font-cn` 选项。
+- **跨工具安全安装（`manage.py install --target`）**：默认保持 `codex` 行为不变，新增 `--target claude`（生成 `.claude/skills/shotprompt` 与 `.claude/agents/shotprompt*.md`）、`--target cursor`（生成 `.cursor/rules/shotprompt.mdc`）及 `--target all`，同样具备防覆盖、防符号链接、原子移动与回滚保护。
 
 ## 1.8.0 · 连续短片与双语交付
 
@@ -88,6 +94,10 @@ Skill 与智能体共用 references/delivery.md。默认交付无专名的可复
 ```sh
 python3 manage.py test
 python3 manage.py install "/已有项目的绝对路径"
+# 可选：指定其他 AI 编程工具目标（codex | claude | cursor | all）
+python3 manage.py install "/已有项目的绝对路径" --target claude
+python3 manage.py install "/已有项目的绝对路径" --target cursor
+python3 manage.py install "/已有项目的绝对路径" --target all
 ```
 
 ## 常用委托

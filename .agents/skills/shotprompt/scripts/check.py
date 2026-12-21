@@ -1,6 +1,12 @@
-"""Check one MJ V9 prompt or continuous, non-overlapping shot intervals on stdin."""
-import re, sys
+"""Check one MJ prompt or continuous, non-overlapping shot intervals on stdin."""
+import json, re, sys
 from decimal import Decimal
+from pathlib import Path
+
+CONFIG_PATH = Path(__file__).resolve().with_name('config.json')
+
+def load_mj_config():
+    return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))['mj']
 
 def time_check(body, duration):
     end = Decimal(0)
@@ -26,18 +32,20 @@ def line_check(body):
     return '单行通过'
 
 def mj_check(body):
+    cfg = load_mj_config()
     line_check(body.removesuffix('\n'))
     body = body.strip()
-    if not body or len(body)>4096 or '::' in body:
+    if not body or len(body)>cfg['max_length'] or '::' in body:
         raise ValueError('检查正文、长度或旧版权重')
-    if re.search(r'(?i)(?:^|\s)--(?:oref|ow|cref|cw|q|quality|turbo|niji)(?=\s|$)',body):
-        raise ValueError('检测到 V9 不兼容参数')
-    for key,hi in [('s',1000),('stylize',1000),('sw',1000),('iw',3),('v',9),('version',9)]:
-        for m in re.finditer(r'(?:^|\s)--'+key+r'(?=\s|$)(?:\s+(\S+))?',body):
+    forbidden = '|'.join(re.escape(flag) for flag in cfg['forbidden_flags'])
+    if forbidden and re.search(r'(?i)(?:^|\s)--(?:' + forbidden + r')(?=\s|$)',body):
+        raise ValueError(f"检测到 V{cfg['default_version']} 不兼容参数")
+    for key,(lo,hi) in cfg['numeric_ranges'].items():
+        for m in re.finditer(r'(?:^|\s)--'+re.escape(key)+r'(?=\s|$)(?:\s+(\S+))?',body):
             v = Decimal(m.group(1) or 'NaN')
-            if not v.is_finite() or not 0<=v<=hi or (key in ('v','version') and v!=9):
+            if not v.is_finite() or not Decimal(str(lo))<=v<=Decimal(str(hi)):
                 raise ValueError('参数值有误 '+key)
-    return 'V9 基础检查通过，字符数 '+str(len(body))
+    return f"V{cfg['default_version']} 基础检查通过，字符数 {len(body)}"
 
 def name_check(body,terms):
     import unicodedata
