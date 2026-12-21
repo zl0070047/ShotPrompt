@@ -58,12 +58,14 @@ def test():
     cases.extend([('names 林霁 星港纪','黄衣女孩抬手，左袖擦过横杆。',True),('names 林霁','',False),('names','空词表',False)])
     styles=(ROOT/SK/'references/styles.md').read_text()
     cards=re.findall(r'^## (\d\d-\d\d) (.+)\n([^\n]+)\n\n(.+)$',styles,re.M)
-    require([i for i,*_ in cards]==[f'{v:02}-{k:02}' for v in (1,4,5) for k in range(1,11)],'卡号错误')
+    require([i for i,*_ in cards]==[f'{v:02}-{k:02}' for v in range(1,6) for k in range(1,11) if (v,k)!=(2,1)],'卡号错误')
     for path in [ROOT/AG,ROOT/SK/'SKILL.md',ROOT/'README.md',ROOT/'AGENTS.md',ROOT/SK/'references/delivery.md',ROOT/SK/'references/styles.md']:
         data=path.read_text()
         require('等待用户确认' in data and not re.search('偏美式|美式是偏好',data),str(path))
     for term in ('用户原话','不替用户决定','裸号','仍重号','未回复','不交正式提示词','用户确认的画风'):
         require(term in styles,'缺少画风确认规则 '+term)
+    require('02-01 缺页' in styles and all('缺页不猜' in t for t in [agent,guide]),'缺页处理缺失')
+    require(len(set(t for _,t,*_ in cards))==49,'重复名称')
     for i,title,palette,detail in cards:
         require(len(set(re.findall(r'#[0-9A-F]{6}\b',palette)))==4 and len(detail)>45,'卡片不完整 '+i)
     samples=re.findall(r'```text\n(.*?)\n```',styles,re.S)
