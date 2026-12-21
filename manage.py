@@ -57,12 +57,17 @@ def test():
         cases.append(('names 星港纪 林霁 蓝塔会 落星城 白鹭刃 飞羽式 青い彗星 skyfall','画面从远景开始。\n'+field+' '+term,False))
     cases.extend([('names 林霁 星港纪','黄衣女孩抬手，左袖擦过横杆。',True),('names 林霁','',False),('names','空词表',False)])
     styles=(ROOT/SK/'references/styles.md').read_text()
-    cards=re.findall(r'^## (\d\d) (.+)\n([^\n]+)\n\n(.+)$',styles,re.M)
-    require([i for i,*_ in cards]==[f'{k:02}' for k in range(1,11)],'卡号错误')
+    cards=re.findall(r'^## (\d\d-\d\d) (.+)\n([^\n]+)\n\n(.+)$',styles,re.M)
+    require([i for i,*_ in cards]==[f'{v:02}-{k:02}' for v in (1,4,5) for k in range(1,11)],'卡号错误')
+    for path in [ROOT/AG,ROOT/SK/'SKILL.md',ROOT/'README.md',ROOT/'AGENTS.md',ROOT/SK/'references/delivery.md',ROOT/SK/'references/styles.md']:
+        data=path.read_text()
+        require('等待用户确认' in data and not re.search('偏美式|美式是偏好',data),str(path))
+    for term in ('用户原话','不替用户决定','裸号','仍重号','未回复','不交正式提示词','用户确认的画风'):
+        require(term in styles,'缺少画风确认规则 '+term)
     for i,title,palette,detail in cards:
         require(len(set(re.findall(r'#[0-9A-F]{6}\b',palette)))==4 and len(detail)>45,'卡片不完整 '+i)
     samples=re.findall(r'```text\n(.*?)\n```',styles,re.S)
-    require(len(samples)==3 and all('新动画默认偏美式' in t and '连续单行' in t for t in [agent,guide]),'偏好或样例缺失')
+    require(len(samples)==3 and all('等待用户确认' in t and '不预设画风' in t and '连续单行' in t for t in [agent,guide]),'偏好或样例缺失')
     cases.extend(('line',b,True) for b in samples)
     cases.extend(('line','前'+sep+'后',False) for sep in '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
     cases.extend([('line',' ',False),('line','正文\n',False),('mj','图\n--v 9',False),('line','0–2 秒，停步。2–5 秒，起跳。',True)])

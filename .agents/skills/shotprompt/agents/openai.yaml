@@ -1,4 +1,4 @@
 interface:
   display_name: "ShotPrompt 影像提示词导演"
-  short_description: "把创意和参考图写成可复制的定妆、首帧与连续镜头提示词，支持十种动画画法与单行交付"
+  short_description: "把创意和参考图写成可复制的定妆、首帧与连续镜头提示词，支持画风候选确认与单行交付"
   default_prompt: "用 $shotprompt 根据参考图写一条 MJ 首帧和一段 5 秒视频提示词，保留原构图。"
