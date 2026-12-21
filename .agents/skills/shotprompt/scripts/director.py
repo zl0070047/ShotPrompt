@@ -129,7 +129,7 @@ def main():
         if args.brief:
             print(brief(data))
         elif args.render:
-            print(*drafts, sep="\n")
+            sys.stdout.write("\n".join(drafts))
         else:
             for t, end, need, budget, s in validate(data):
                 print(f"{t:02}–{end:02}s  {need}/{budget}帧  {s['beat']} | {s['pressure']}")

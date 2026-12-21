@@ -174,6 +174,8 @@ def test():
         require(all(mod in x for x in [guide,agent,*[(ROOT/q).read_text() for q in REVIEWERS]]),'连续短片入口遗漏 '+mod)
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_production.py')],check=True)
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_director.py')],check=True)
+    single=subprocess.check_output([sys.executable,'-B',str(ROOT/SK/'scripts/director.py'),str(ROOT/SK/'references/chase45.json'),'--render'])
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/check.py'),'line'],input=single,check=True)
     for task in ('still','mj','video','sequence','review','fx','director'):
         r_out=subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/route.py'),task,'--json'],capture_output=True,text=True,check=True)
         payload=json.loads(r_out.stdout)
