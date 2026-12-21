@@ -20,7 +20,13 @@ def time_check(body, duration):
         raise ValueError('时长不匹配')
     return f'{rows} 段，连续覆盖 {end} 秒'
 
+def line_check(body):
+    if not body.strip() or re.search(r'[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]',body):
+        raise ValueError('每条提示词须为非空单行，不含行尾符')
+    return '单行通过'
+
 def mj_check(body):
+    line_check(body.removesuffix('\n'))
     body = body.strip()
     if not body or len(body)>4096 or '::' in body:
         raise ValueError('检查正文、长度或旧版权重')
@@ -55,11 +61,13 @@ if __name__=='__main__':
         s=sys.stdin.read()
         if sys.argv[1:2]==['names']:
             print(name_check(s,sys.argv[2:]))
+        elif sys.argv[1:]==['line']:
+            print(line_check(s))
         elif sys.argv[1:]==['mj']:
             print(mj_check(s))
         elif len(sys.argv)==3 and sys.argv[1]=='time':
             print(time_check(s,sys.argv[2]))
         else:
-            raise ValueError('usage: check.py mj | check.py time SECONDS | check.py names TERM ...')
+            raise ValueError('usage: check.py line | check.py mj | check.py time SECONDS | check.py names TERM ...')
     except (ValueError,ArithmeticError) as err:
         sys.exit(str(err))

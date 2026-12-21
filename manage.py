@@ -51,11 +51,21 @@ def test():
         cases.append(('time '+n,body.split('\n',1)[1],False))
     guide=(ROOT/SK/'SKILL.md').read_text()
     agent=(ROOT/AG).read_text()
-    for mod in ('staging.md','rhythm.md','preview.md','delivery.md'):
+    for mod in ('styles.md','staging.md','rhythm.md','preview.md','delivery.md'):
         require('references/'+mod in guide and mod in agent,'入口漏接 '+mod)
     for field,term in [('标题','星港纪'),('人物','林霁'),('组织','蓝塔会'),('地标','落星城'),('道具','白鹭刃'),('招式','飞羽式'),('日语对白','青い彗星'),('配乐','ＳＫＹＦＡＬＬ'),('负面约束','林霁')]:
         cases.append(('names 星港纪 林霁 蓝塔会 落星城 白鹭刃 飞羽式 青い彗星 skyfall','画面从远景开始。\n'+field+' '+term,False))
     cases.extend([('names 林霁 星港纪','黄衣女孩抬手，左袖擦过横杆。',True),('names 林霁','',False),('names','空词表',False)])
+    styles=(ROOT/SK/'references/styles.md').read_text()
+    cards=re.findall(r'^## (\d\d) (.+)\n([^\n]+)\n\n(.+)$',styles,re.M)
+    require([i for i,*_ in cards]==[f'{k:02}' for k in range(1,11)],'卡号错误')
+    for i,title,palette,detail in cards:
+        require(len(set(re.findall(r'#[0-9A-F]{6}\b',palette)))==4 and len(detail)>45,'卡片不完整 '+i)
+    samples=re.findall(r'```text\n(.*?)\n```',styles,re.S)
+    require(len(samples)==3 and all('新动画默认偏美式' in t and '连续单行' in t for t in [agent,guide]),'偏好或样例缺失')
+    cases.extend(('line',b,True) for b in samples)
+    cases.extend(('line','前'+sep+'后',False) for sep in '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+    cases.extend([('line',' ',False),('line','正文\n',False),('mj','图\n--v 9',False),('line','0–2 秒，停步。2–5 秒，起跳。',True)])
     for cmd,body,want in cases:
         r=subprocess.run([sys.executable,str(ROOT/SK/'scripts/check.py'),*cmd.split()],input=body,text=True,capture_output=True)
         require((r.returncode==0)==want and 'Traceback' not in r.stderr,cmd+': '+r.stderr)
