@@ -1,0 +1,46 @@
+"""Check one MJ V9 prompt or continuous, non-overlapping shot intervals on stdin."""
+import re, sys
+from decimal import Decimal
+
+def time_check(body, duration):
+    end = Decimal(0)
+    rows = 0
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        m = re.match(r'^\s*(\d+(?:\.\d+)?)\s*[-–—~至]\s*(\d+(?:\.\d+)?)\s*(?:秒|s|$)', line)
+        if not m:
+            raise ValueError('每行先写起止秒数，例如 0–2 秒')
+        a,b = map(Decimal,m.groups())
+        if a != end or a >= b:
+            raise ValueError('区间重复、漏时或倒置 '+line)
+        rows += 1
+        end = b
+    if not rows or end != Decimal(duration):
+        raise ValueError('时长不匹配')
+    return f'{rows} 段，连续覆盖 {end} 秒'
+
+def mj_check(body):
+    body = body.strip()
+    if not body or len(body)>4096 or '::' in body:
+        raise ValueError('检查正文、长度或旧版权重')
+    if re.search(r'(?i)(?:^|\s)--(?:oref|ow|cref|cw|q|quality|turbo|niji)(?=\s|$)',body):
+        raise ValueError('检测到 V9 不兼容参数')
+    for key,hi in [('s',1000),('stylize',1000),('sw',1000),('iw',3),('v',9),('version',9)]:
+        for m in re.finditer(r'(?:^|\s)--'+key+r'(?=\s|$)(?:\s+(\S+))?',body):
+            v = Decimal(m.group(1) or 'NaN')
+            if not v.is_finite() or not 0<=v<=hi or (key in ('v','version') and v!=9):
+                raise ValueError('参数值有误 '+key)
+    return 'V9 基础检查通过，字符数 '+str(len(body))
+
+if __name__=='__main__':
+    try:
+        s=sys.stdin.read()
+        if sys.argv[1:]==['mj']:
+            print(mj_check(s))
+        elif len(sys.argv)==3 and sys.argv[1]=='time':
+            print(time_check(s,sys.argv[2]))
+        else:
+            raise ValueError('usage: check.py mj | check.py time SECONDS')
+    except (ValueError,ArithmeticError) as err:
+        sys.exit(str(err))

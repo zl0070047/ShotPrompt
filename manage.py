@@ -1,0 +1,65 @@
+"""Offline project installation. Python 3.9+, standard library."""
+import sys, subprocess, hashlib, shutil, tempfile, re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+SK=Path('.agents/skills/shotprompt')
+AG=Path('.codex/agents/shotprompt.toml')
+def require(ok,msg):
+    if not ok: raise SystemExit(msg)
+def digest(f): return hashlib.sha256(f.read_bytes()).hexdigest()
+def files(folder):
+    return sorted(p for p in folder.rglob('*') if p.is_file() and p.name not in ('SHA256SUMS','.DS_Store') and '__pycache__' not in p.parts and '.git' not in p.parts)
+def manifest():
+    return ''.join(digest(p)+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in files(ROOT))
+def verify():
+    require((ROOT/'SHA256SUMS').read_text()==manifest(),'文件或清单已变化，请核对版本')
+def install(dest):
+    verify()
+    require(dest.is_dir(),'目标须为已存在的项目文件夹')
+    for p in (SK,AG):
+        for d in [p,*p.parents]:
+            require(not (dest/d).is_symlink(),'目标含符号链接，停止')
+        require(not (dest/p).exists(),'保留已有版本，停止安装 '+str(dest/p))
+    for p in (SK,AG):
+        (dest/p).parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=dest) as tmp:
+        t=Path(tmp)
+        shutil.copytree(ROOT/SK,t/'skill',ignore=shutil.ignore_patterns('__pycache__','.DS_Store'))
+        shutil.copy2(ROOT/AG,t/'agent')
+        (t/'skill').rename(dest/SK)
+        try:
+            (t/'agent').rename(dest/AG)
+        except Exception:
+            (dest/SK).rename(t/'skill')
+            raise
+    for p in [*files(ROOT/SK), ROOT/AG]:
+        require(digest(p)==digest(dest/p.relative_to(ROOT)),'安装校验失败')
+def test():
+    verify()
+    cases=[('time 5','0–1.5 秒\n1.5–5 秒',True),('time 5','0–1 秒\n2–5 秒',False),
+           ('time 5','0–3 秒\n2–5 秒',False),('time 5','0–4 秒',False),
+           ('mj','girl --v 9 --s 100 --iw 1',True),('mj','x --oref link',False),
+           ('mj','x --q 2',False),('mj','x --sw 1001',False),('mj','x --iw 4',False),
+           ('mj','x --v 7',False),('mj','x'*4097,False),('mj','x::2',False)]
+    for body in re.findall(r'```text\n(.*?)\n```',(ROOT/SK/'references/mj-v9.md').read_text(),re.S):
+        cases.append(('mj',body,True))
+    for cmd,body,want in cases:
+        r=subprocess.run([sys.executable,str(ROOT/SK/'scripts/check.py'),*cmd.split()],input=body,text=True,capture_output=True)
+        require((r.returncode==0)==want and 'Traceback' not in r.stderr,cmd+': '+r.stderr)
+    for ref in re.findall(r'\]\(([^)]+)\)',(ROOT/SK/'SKILL.md').read_text()):
+        require((ROOT/SK/ref).exists(),ref)
+    with tempfile.TemporaryDirectory() as tmp:
+        d=Path(tmp)
+        install(d)
+        try: install(d)
+        except SystemExit as err: require('保留已有版本' in str(err),'错误拒绝')
+        else: raise SystemExit('重复安装未阻止')
+    print(f'{len(cases)} 个文本用例通过，引用、安装和防覆盖检查通过')
+if __name__=='__main__':
+    args=sys.argv[1:]
+    if args==['test']: test()
+    elif args==['manifest']: (ROOT/'SHA256SUMS').write_text(manifest())
+    elif len(args)==2 and args[0]=='install':
+        install(Path(args[1]).expanduser().resolve())
+        print('项目安装完成')
+    else: sys.exit('manage.py test | install PROJECT_DIRECTORY | manifest')
