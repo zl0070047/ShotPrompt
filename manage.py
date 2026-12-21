@@ -43,6 +43,16 @@ def test():
            ('mj','x --v 7',False),('mj','x'*4097,False),('mj','x::2',False)]
     for body in re.findall(r'```text\n(.*?)\n```',(ROOT/SK/'references/mj-v9.md').read_text(),re.S):
         cases.append(('mj',body,True))
+    trials=(ROOT/SK/'references/trials.md').read_text()
+    timelines=re.findall(r'```time (\d+)\n(.*?)\n```',trials,re.S)
+    require({'5','30'} <= {n for n,_ in timelines},'缺少产品或动作样例')
+    for n,body in timelines:
+        cases.append(('time '+n,body,True))
+        cases.append(('time '+n,body.split('\n',1)[1],False))
+    guide=(ROOT/SK/'SKILL.md').read_text()
+    agent=(ROOT/AG).read_text()
+    for mod in ('staging.md','rhythm.md','preview.md'):
+        require('references/'+mod in guide and mod in agent,'入口漏接 '+mod)
     for cmd,body,want in cases:
         r=subprocess.run([sys.executable,str(ROOT/SK/'scripts/check.py'),*cmd.split()],input=body,text=True,capture_output=True)
         require((r.returncode==0)==want and 'Traceback' not in r.stderr,cmd+': '+r.stderr)
