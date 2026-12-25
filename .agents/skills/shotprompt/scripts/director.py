@@ -63,6 +63,11 @@ def validate(plan):
             require(isinstance(action, list) and len(action) == 2 and number(action[0])
                     and line(action[1]), prefix + "动作需写成 [最低帧数, 可见动作]")
             need += action[0]
+        # A plan alone cannot certify artistic quality or compliance with the brief.
+        from pace import slow_conflict, camera_conflict
+        require(not camera_conflict(plan['look'], '。'.join([s['camera'],*[a[1] for a in actions]])),prefix+'全程固定与跟移矛盾')
+        if s.get("pace") in ("fast","real") or "全程原速" in plan["look"]:
+            require(not slow_conflict("，".join([s["camera"],*[a[1] for a in actions]])),prefix+"原速与慢放或静态展示冲突")
         budget = (end-cursor)*fps
         require(need <= budget, prefix + f"至少需 {need} 帧，只有 {budget} 帧")
         if "bridge" in s:
@@ -133,7 +138,7 @@ def main():
         else:
             for t, end, need, budget, s in validate(data):
                 print(f"{t:02}–{end:02}s  {need}/{budget}帧  {s['beat']} | {s['pressure']}")
-            print("结构通过，候选稿各段字符数", *map(len, drafts), "（仍需人工双审）")
+            print("结构预检完成，须另验逐镜条件。候选稿各段字符数", *map(len, drafts), "（待复核画面、IP、质量、运动和摄影，叙事另核首看）")
     except (ValueError, KeyError, OSError, TypeError) as exc:
         sys.exit(f"计划错误：{exc}")
 

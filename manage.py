@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 SK=Path('.agents/skills/shotprompt')
 AG=Path('.codex/agents/shotprompt.toml')
-REVIEWERS=tuple(AG.with_name('shotprompt_'+role+'.toml') for role in ('scene','ip'))
+REVIEWERS=tuple(AG.with_name('shotprompt_'+role+'.toml') for role in ('scene','ip','quality','audience','motion','camera'))
 TARGETS=(SK,AG,*REVIEWERS)
 VALID_TARGETS=('codex','claude','cursor','all')
 
@@ -46,7 +46,7 @@ def render_claude_agent(toml_path):
 def render_cursor_rule():
     return (
         '---\n'
-        'description: ShotPrompt 影像提示词导演与双审规范（静图定妆、MJ、首帧、连续短片、回片与双语字幕）\n'
+        'description: ShotPrompt 影像提示词导演与三审规范（静图定妆、MJ、首帧、连续短片、回片与双语字幕）\n'
         'alwaysApply: false\n'
         '---\n\n'
         '# ShotPrompt 影像提示词导演\n\n'
@@ -54,7 +54,7 @@ def render_cursor_rule():
         '1. 先运行 `python3 .agents/skills/shotprompt/scripts/route.py <still|mj|video|sequence|director|review|fx>` 获取最小必读文档清单与门禁。\n'
         '2. 按清单读取 `.agents/skills/shotprompt/SKILL.md` 及对应 `references/*.md`。\n'
         '3. 严格执行画风确认门禁（未指定画风时先给候选并等待确认，优先于“只给词”）。\n'
-        '4. 正式交付前运行 `scripts/check.py` 校验，并按 `references/review.md` 完成画面与 IP 双审（无独立子智能体时明示单会话复核）。\n'
+        '4. 正式交付前运行 `scripts/check.py` 校验，并按 `references/review.md` 完成画面、IP 与创作质量三审，视频追加运动和摄影复核，按 per-shot.md 逐镜核稿，叙事另按 references/audience.md 核对首看理解度（无独立子智能体时明示单会话复核）。\n'
     )
 
 def install(dest, target='codex'):
@@ -147,6 +147,15 @@ def test():
         cases.append(('time '+n,body,True))
         cases.append(('time '+n,body.split('\n',1)[1],False))
     guide=(ROOT/SK/'SKILL.md').read_text()
+    direction=(ROOT/SK/'references/directing.md').read_text()
+    delivery=(ROOT/SK/'references/delivery.md').read_text()
+    require('明确要求四视图' in guide,'缺少四视图入口')
+    for case, rules, example in [
+        ('四视图',('白底无字','正面、背面、侧前、侧后','优先于通用三栏'),'四名演员'),
+        ('色彩',('线稿仅管结构','默认全彩','严格首帧入口'),'保留单色'),
+        ('风格返修',('领襟','保留已认可','仅限原项目'),'旧甲加纹饰'),
+        ('连续动作',('受力路径','每段可独立复制','释放和回收'),'手腕出线')]:
+        require(all(rule in direction for rule in rules) and example in delivery,case+'规则或反例缺失')
     agent=(ROOT/AG).read_text()
     modules = ['styles', 'action', 'camera', 'transition', 'fx', 'timing', 'sound']
     owners = ['fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'timing', 'action', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'fx', 'camera', 'camera', 'transition', 'styles', 'styles', 'action', 'styles', 'styles', 'timing']
@@ -174,6 +183,11 @@ def test():
         require(all(mod in x for x in [guide,agent,*[(ROOT/q).read_text() for q in REVIEWERS]]),'连续短片入口遗漏 '+mod)
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_production.py')],check=True)
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_director.py')],check=True)
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_quality.py')],check=True)
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_audience.py')],check=True)
+    subprocess.run([sys.executable,"-B",str(ROOT/SK/"scripts/test_shots.py")],check=True)
+    subprocess.run([sys.executable,"-B",str(ROOT/SK/"scripts/test_delivery.py")],check=True)
+    subprocess.run([sys.executable,"-B",str(ROOT/SK/"scripts/test_longform.py")],check=True)
     single=subprocess.check_output([sys.executable,'-B',str(ROOT/SK/'scripts/director.py'),str(ROOT/SK/'references/chase45.json'),'--render'])
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/check.py'),'line'],input=single,check=True)
     for task in ('still','mj','video','sequence','review','fx','director'):
@@ -206,7 +220,7 @@ def test():
     for path in REVIEWERS:
         cfg_txt=(ROOT/path).read_text()
         require('name = "'+path.stem+'"' in cfg_txt and 'sandbox_mode = "read-only"' in cfg_txt and 'review.md' in cfg_txt,'审查员配置不完整')
-        require(path.stem in review and all(path.stem in x and 'review.md' in x for x in (agent,guide)),'双审漏接')
+        require(path.stem in review and all(path.stem in x and 'review.md' in x for x in (agent,guide)),'三审漏接')
     speech='speech 林霁 リン -- 蓝塔会 SKYFALL'
     for text,ok in [('对白「リン、待って！」同步字幕「林霁，等等！」',True),
                     ('上排第一格林霁的正脸。对白「林霁！」',False),
@@ -241,7 +255,7 @@ def test():
         d=Path(tmp)
         install(d,target='claude')
         check_modules(d,skill_dir=Path('.claude/skills/shotprompt'))
-        for name in ('shotprompt.md','shotprompt_scene.md','shotprompt_ip.md'):
+        for name in ('shotprompt.md','shotprompt_scene.md','shotprompt_ip.md','shotprompt_quality.md','shotprompt_audience.md','shotprompt_motion.md','shotprompt_camera.md'):
             md=(d/'.claude/agents'/name).read_text(encoding='utf-8')
             require('.claude/skills/shotprompt' in md,'Claude 智能体路径未转换')
         try: install(d,target='claude')

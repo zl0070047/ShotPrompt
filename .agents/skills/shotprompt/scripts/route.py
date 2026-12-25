@@ -16,7 +16,7 @@ ROUTES = {
         ],
         "optional_refs": ["references/mj-v9.md", "references/examples.md"],
         "checks": ["check.py line", "check.py names <词项...>"],
-        "gates": ["画风确认优先于只给词", "纯静图不输出声音与时间", "正式交付须双审（shotprompt_scene + shotprompt_ip）"],
+        "gates": ["画风确认优先于只给词", "纯静图不输出声音与时间", "正式交付须三审（shotprompt_scene + shotprompt_ip + shotprompt_quality）"],
     },
     "mj": {
         "label": "Midjourney V9 静图生成与局部编辑",
@@ -30,7 +30,7 @@ ROUTES = {
         ],
         "optional_refs": ["references/examples.md"],
         "checks": ["check.py mj", "check.py line", "check.py names <词项...>"],
-        "gates": ["画风确认优先于只给词", "禁止混入 V9 不兼容参数", "正式交付须双审（shotprompt_scene + shotprompt_ip）"],
+        "gates": ["画风确认优先于只给词", "禁止混入 V9 不兼容参数", "正式交付须三审（shotprompt_scene + shotprompt_ip + shotprompt_quality）"],
     },
     "video": {
         "label": "单镜视频 / 首帧续动",
@@ -46,7 +46,7 @@ ROUTES = {
         ],
         "optional_refs": ["references/sound.md", "references/fx.md", "references/transition.md"],
         "checks": ["check.py line", "check.py time <秒数>", "check.py speech <人名...> -- <禁词...>"],
-        "gates": ["画风确认优先于只给词", "按起始局面-动作因果-结束证据写", "正式交付须双审（shotprompt_scene + shotprompt_ip）"],
+        "gates": ["画风确认优先于只给词", "按起始局面-动作因果-结束证据写", "正式交付须三审（shotprompt_scene + shotprompt_ip + shotprompt_quality）"],
     },
     "sequence": {
         "label": "多段连续短片 / 反转叙事 / 单图复合板续拍",
@@ -62,7 +62,7 @@ ROUTES = {
         ],
         "optional_refs": ["references/staging.md", "references/action.md", "references/camera.md", "references/fx.md", "references/trials.md"],
         "checks": ["check.py line", "check.py time <秒数>", "check.py speech <人名...> -- <禁词...>", "production.py board <W> <H>"],
-        "gates": ["先倒排观众所知与可见证据", "区分设定格与演出格", "剧情对白与心声分开", "正式交付须双审"],
+        "gates": ["先倒排观众所知与可见证据", "区分设定格与演出格", "剧情对白与心声分开", "正式交付须三审"],
     },
     "review": {
         "label": "样片回片复核 / 双语字幕校准 / 成片校验",
@@ -93,7 +93,7 @@ ROUTES = {
             "references/sound.md",
         ],
         "checks": ["check.py line", "check.py names <词项...>"],
-        "gates": ["只改目标一项，锁定其余已确认条件", "每条替换稿须为完整可复制单行", "修订后双方重新双审"],
+        "gates": ["只改目标一项，锁定其余已确认条件", "每条替换稿须为完整可复制单行", "修订后三方重审"],
     },
 }
 
@@ -109,6 +109,49 @@ ROUTES["director"] = {
 for key in ("video", "sequence", "review"):
     ROUTES[key]["optional_refs"].append("references/director.md")
 
+
+for key, route in ROUTES.items():
+    if key in ("video", "sequence", "director", "fx"):
+        for ref in ("references/quality.md", "references/director.md"):
+            if ref not in route["required_refs"]:
+                route["required_refs"].append(ref)
+            if ref in route["optional_refs"]:
+                route["optional_refs"].remove(ref)
+        route["checks"].append("quality.py BRIEF.json PLAN.json EXEC.txt [REVIEWS.json]")
+        route["gates"].append("视频默认完整导演稿，逐项锁定、案例对照、运动强度复核")
+    if key == "review":
+        route["optional_refs"].extend(["references/quality.md","references/director.md"])
+        route["gates"].append("若转入视频返修，执行完整导演交付标准和三审")
+        continue
+    if not any("shotprompt_quality" in g for g in route["gates"]):
+        route["gates"].append("三审 shotprompt_scene + shotprompt_ip + shotprompt_quality")
+
+
+for key in ("mj","video","sequence","director"):
+    ROUTES[key]["required_refs"].insert(0,"references/preproduction.md")
+    ROUTES[key]["gates"].insert(0,"复杂项目先审实际定妆和关键分镜，写词不自动提交")
+
+
+for key in ("video","director","sequence","review","fx"):
+    ROUTES[key]["required_refs"].append("references/audience.md")
+    ROUTES[key]["gates"].append("叙事任务独立首看复述，标明证据阶段，检查最早因果断点")
+    ROUTES[key]["checks"].append("叙事复核 audience.py REPORT.json")
+
+
+for key in ("video","director","sequence","review","fx"):
+    r=ROUTES[key]
+    r["required_refs"].extend(["references/per-shot.md","references/benchmarks.md"])
+    r["gates"].append("视频追加 shotprompt_motion、shotprompt_camera。逐镜检查、版本一致、退回重审。实片单独验证")
+    if key!="review" and "director.py PLAN.json" not in r["checks"]:
+        r["checks"].append("director.py PLAN.json")
+
+for name in ("director","video","sequence","fx"):
+    ROUTES[name]["required_refs"].extend(["references/depth.md","references/longform.md"])
+    ROUTES[name]["checks"].append("delivery.py --director Director.md REPLY.md EXEC.txt")
+    ROUTES[name]["gates"].append("先独立审可拍性，默认聊天内完整交付")
+for task in ("video","director","sequence","fx","review"):
+    ROUTES[task]["required_refs"].append("references/tempo.md")
+    ROUTES[task]["gates"].append("原速、开场入戏、行动改变局势、声音与后果。逐秒12个可辨变化是目标，回片逐秒核实。")
 
 def resolve(task: str):
     if task not in ROUTES:

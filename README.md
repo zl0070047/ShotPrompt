@@ -1,8 +1,48 @@
-# ShotPrompt 2.0 ｜ 从一张角色图到完整分镜
+# ShotPrompt 2.5.0 ｜ 从一张角色图到完整分镜
 
 用中文描述故事，拿到可复核的导演稿、按平台整理的单行提示词，或只修改其中一个镜头。适用于 Codex、Claude Code 和 Cursor。离线工具只检查与整理文字及素材，不连接创作账户、不扣积分、不生成视频。
 
-[V2.0 固定版本](https://github.com/zl0070047/ShotPrompt/tree/v2.0.0) · [下载项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [导演手册](.agents/skills/shotprompt/references/director.md) · [45 秒样本](.agents/skills/shotprompt/references/chase45.json) · [画风库](.agents/skills/shotprompt/references/styles.md) · [双审](.agents/skills/shotprompt/references/review.md) · [回归案例](.agents/skills/shotprompt/references/regression.md)
+[v2.5.0 固定版本](https://github.com/zl0070047/ShotPrompt/tree/v2.5.0) · [下载项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/tags/v2.5.0.zip) · [导演手册](.agents/skills/shotprompt/references/director.md) · [45 秒样本](.agents/skills/shotprompt/references/chase45.json) · [画风库](.agents/skills/shotprompt/references/styles.md) · [审查流程](.agents/skills/shotprompt/references/review.md) · [回归案例](.agents/skills/shotprompt/references/regression.md)
+
+## 2.5.0 · 完整导演长稿与全文核对
+
+[长稿写作规范](.agents/skills/shotprompt/references/longform.md) · [节奏与情绪](.agents/skills/shotprompt/references/tempo.md) · [逐镜复核](.agents/skills/shotprompt/references/per-shot.md)
+
+视频默认保留制作设定、连续分镜和片尾约束。分节原稿转为单行执行词时只合并换行。交付前可运行以下命令核对导演稿、执行词和待发复制区。
+
+```sh
+python3 .agents/skills/shotprompt/scripts/delivery.py --director Director.md REPLY.md EXEC.txt
+```
+
+工具会报告首个差异所在的段落和字符位置。文本一致性检查之外，仍需独立审查创作质量和实际回片。以下历史记录列出的本地版本改进已随 v2.5.0 一起发布。
+
+## 2.4.2 · 本地版
+
+[全题材节奏](.agents/skills/shotprompt/references/tempo.md) 已接入视频与回片路由。保留题材差异，逐秒动作用真实画面复核。
+
+## 2.4.1 · 本地版
+
+[创作深度与完整交付](.agents/skills/shotprompt/references/depth.md)。先审导演稿的可见动作与因果，再核逐镜内容和待发回复。
+
+## 2.4.0 · 从逐镜意图到实际执行词（本地版）
+
+[逐镜条件和测试](.agents/skills/shotprompt/references/per-shot.md) · [案例适用范围](.agents/skills/shotprompt/references/benchmarks.md)。视频新增运动与摄影专项。原三审继续保留，叙事视频共六个复核职责。旧合同只能显式使用 --legacy 复测。测试含慢动作、动作错位、交付缺句、版本变化和正常留白。脚本没有艺术判断能力。客户端重新加载后核对新增角色可用性。旧版线上链接不代表 2.4.0 已发布。
+
+## 2.3.0 · 观众理解度复核（本地版）
+
+叙事稿和回片增加独立的[首看复述与五问](.agents/skills/shotprompt/references/audience.md)。看片与看稿记录分开。离线检查只能验证记录完整性。
+
+## 2.2.0 · 参考图前置（本地版）
+
+复杂视频默认执行[参考图前置流程](.agents/skills/shotprompt/references/preproduction.md)。定妆、关键帧、候选验收与视频执行分开记录，保留只写词、用户已有图及纯文本路径。
+
+## 2.1.0 · 视频默认完整导演稿（本地版）
+
+[交付标准与检查用法](.agents/skills/shotprompt/references/quality.md)覆盖十五项导演信息、改稿锁定、案例和速度。新增独立创作质量审查员，与画面、IP 两位审查员分别判断。当前安装包以本地版本为准，上方外部链接不代表此版本已发布。宿主需重新加载智能体配置后才可使用新增角色。
+
+## 2.0.1 · 定妆与续拍写法（本地版）
+
+新增全彩定妆、同人四视图、结构参考与首帧分工、中式服饰返修和装备跨镜连续检查。例图与私人项目记录不随包分发。离线测试只验证规则和入口，视觉效果需按项目另验。
 
 ## V2.0 能做什么
 
@@ -58,7 +98,7 @@ python3 manage.py test
 
 ## 安装到另一个项目
 
-整个文件夹包括隐藏目录 .agents 和 .codex。保持原样复制。独立目录已经按项目格式布置。安装到其他项目时，进入本目录后用 Python 3.9 以上版本运行下列命令，替换引号内的示例路径。无需第三方包。只在目标写入本 Skill、导演与两名审查员，不修改目标项目 AGENTS.md。遇到同名文件会停止。
+整个文件夹包括隐藏目录 .agents 和 .codex。保持原样复制。独立目录已经按项目格式布置。安装到其他项目时，进入本目录后用 Python 3.9 以上版本运行下列命令，替换引号内的示例路径。无需第三方包。只在目标写入本 Skill、导演与六名审查员，不修改目标项目 AGENTS.md。遇到同名文件会停止。
 
 ```sh
 python3 manage.py test
@@ -88,7 +128,7 @@ python3 scripts/director.py references/chase45.json --cuts 16 29 --limit 1200 --
 
 ## 升级与兼容
 
-V2.0 增加 director 路由、分镜检查器和 45 秒样本。原六个路由、七个技法模块、画风库、MJ 检查、单图参考板、日中字幕与三种安装目标继续保留。旧项目先备份再安装，默认拒绝覆盖。JSON 计划仅用于需要精确核算的项目，日常委托直接用自然语言。
+V2.0 增加 director 路由、分镜检查器和 45 秒样本。原六个路由、七个技法模块、画风库、MJ 检查、单图参考板、日中字幕与三种安装目标继续保留。旧项目先备份再安装，默认拒绝覆盖。正式视频的检查材料由导演在内部准备，用户仍可直接用自然语言。
 
 ## 常用委托
 
@@ -102,7 +142,7 @@ V2.0 增加 director 路由、分镜检查器和 45 秒样本。原六个路由�
 
 原始 1.0 指令、示例和 V9 资料均已收入 .agents/skills/shotprompt/references。1.1.0 新增可移植入口、独立子智能体、检查器和安装防覆盖。记录规则见 references/iteration.md。反馈文件放到发布目录之外，以免混入可分发内容。
 
-发布新版本时复制整个发布目录为新版本号，在新目录修改规则与版本并补充测试。审阅改动后运行 python3 manage.py manifest 更新完整性清单，再运行 python3 manage.py test。清单用于发现文件变化，不代替来源认证。保留原目录可随时重新打开。升级已安装项目先把旧 .agents/skills/shotprompt 和 .codex/agents/ 下的 shotprompt.toml、shotprompt_scene.toml、shotprompt_ip.toml 移至项目外的独立备份后安装新版，保留用户修改。回退时同样先移出当前版本，再还原上述目录与三个文件。
+发布新版本时复制整个发布目录为新版本号，在新目录修改规则与版本并补充测试。审阅改动后运行 python3 manage.py manifest 更新完整性清单，再运行 python3 manage.py test。清单用于发现文件变化，不代替来源认证。保留原目录可随时重新打开。升级已安装项目先把旧 .agents/skills/shotprompt 和 .codex/agents/ 下的 shotprompt.toml、shotprompt_scene.toml、shotprompt_ip.toml、shotprompt_quality.toml、shotprompt_audience.toml、shotprompt_motion.toml、shotprompt_camera.toml 移至项目外的独立备份后安装新版，保留用户修改。回退时同样先移出当前版本，再还原上述目录与对应配置。
 
 检查器只覆盖文本、布局、时间及文件元数据，不判断审美、动作正确性或模型实际支持。版本与参数会变化，新模型须复核。配置说明见 [Codex Skills](https://developers.openai.com/codex/skills) 与 [Custom agents](https://developers.openai.com/codex/subagents)。
 
@@ -110,7 +150,7 @@ V2.0 增加 director 路由、分镜检查器和 45 秒样本。原六个路由�
 
 ## 1.9.1 · 分开记录审查与生成结果
 
-[双审流程](.agents/skills/shotprompt/references/review.md) 分开记录文本、素材视觉风险和目标平台回执。已知版权拒绝时停止同稿重试，未说明的原因保留为未知。新增两项[回归场景](.agents/skills/shotprompt/references/regression.md)。
+[审查流程](.agents/skills/shotprompt/references/review.md) 分开记录文本、素材视觉风险和目标平台回执。已知版权拒绝时停止同稿重试，未说明的原因保留为未知。新增两项[回归场景](.agents/skills/shotprompt/references/regression.md)。
 
 ## 1.9.0 · 任务路由、配置外置与多工具安装
 
@@ -124,16 +164,16 @@ V2.0 增加 director 路由、分镜检查器和 45 秒样本。原六个路由�
 
 新增 [production.py](.agents/skills/shotprompt/scripts/production.py) 计算五格板、可选裁出独立首帧、合并校验双语 SRT、按句导出可移位的日中 ASS、检查视频元数据。Python 标准库可运行测试、计算布局和处理字幕。实际裁切及视频检查另需 FFmpeg 工具。不会自动渲染、提交平台或发布。测试用例见 [回归场景](.agents/skills/shotprompt/references/regression.md)。
 
-## 1.7.0 · 画面与 IP 双审
+## 1.7.0 · 画面与 IP 双审（历史版本，2.1.0 起采用三审）
 
-正式提示词交付前，主会话把同一稿件和原始素材交给两位只读审查员。详见[审查职责与返修规则](.agents/skills/shotprompt/references/review.md)。
+该版正式交付前由两位只读审查员复核。详见[审查职责与返修规则](.agents/skills/shotprompt/references/review.md)。
 
 | 审查员 | 需要回答的问题 | 退回示例 |
 |---|---|---|
 | shotprompt_scene | 画面如何开始，动作怎样发生，下一镜能否接上？ | 画面右侧与角色右手混淆，已落水的羽毛再次落水 |
 | shotprompt_ip | 指令里有无专名，图中有哪些可识别设计？ | 上排参考说明直接写角色姓名，误把发言人标签当对白 |
 
-剧情对白及其同步字幕可用人名。正文写「画左短发女孩望向门外」，对白可说「小禾，回来！」。检查器只按明确标记区分，语义与图片仍需复核。任一退回均须修订并重新双审。缺图标记待核。没有独立运行入口时只能做单会话复核。不会自动访问生成平台。
+剧情对白及其同步字幕可用人名。正文写「画左短发女孩望向门外」，对白可说「小禾，回来！」。检查器只按明确标记区分，语义与图片仍需复核。现版任一退回均须修订并重新三审。缺图标记待核。没有独立运行入口时只能做单会话复核。不会自动访问生成平台。
 
 ## 1.6.0 · 七个创作模块
 

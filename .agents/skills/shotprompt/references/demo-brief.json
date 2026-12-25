@@ -1,0 +1,58 @@
+{
+  "schema": "shotprompt/2.4",
+  "revision": "练习一",
+  "request": "小车抢在闸门关闭前冲过，最后停稳",
+  "format": "横屏",
+  "seconds": 6,
+  "fps": 24,
+  "narrative": true,
+  "shared": [
+    "黄漆小车",
+    "横屏",
+    "无配乐"
+  ],
+  "weakest": "过门瞬间",
+  "retest": "原速能看清门帘先弹后落",
+  "case": {
+    "status": "演练",
+    "source": "逐镜样例",
+    "scope": "书面练习",
+    "borrow": "用距离表现压力",
+    "exclude": "未验证成片效果",
+    "target": "0–4秒门底与车尾同框"
+  },
+  "shots": [
+    {
+      "end_s": 4,
+      "intent": "抢在闸闭前越过",
+      "risk": "不能只拍车轮，门底需入画",
+      "pace": "fast",
+      "start": "车头在白线外",
+      "cause": "后轮抓地",
+      "response": "门帘向内弹起",
+      "end": "车尾越过闸门",
+      "camera": "低机位侧面全景",
+      "light": "顶灯白光滑过黄漆",
+      "continuity": "门帘落地",
+      "distance": "从两车长缩到零",
+      "tracking": "落后半个车身再追平",
+      "feedback": "车尾擦过门底",
+      "avoid": [
+        "倒车"
+      ]
+    },
+    {
+      "end_s": 6,
+      "intent": "解除压力",
+      "risk": "车轮不能重新启动",
+      "pace": "real",
+      "start": "门帘落地",
+      "cause": "制动夹紧",
+      "response": "车身前倾回正",
+      "end": "车轮稳住",
+      "camera": "门内固定近景",
+      "light": "顶灯倒影停在轮眉",
+      "continuity": "切黑"
+    }
+  ]
+}
