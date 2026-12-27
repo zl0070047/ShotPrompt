@@ -153,6 +153,17 @@ for task in ("video","director","sequence","fx","review"):
     ROUTES[task]["required_refs"].append("references/tempo.md")
     ROUTES[task]["gates"].append("原速、开场入戏、行动改变局势、声音与后果。逐秒12个可辨变化是目标，回片逐秒核实。")
 
+for name in ("video","director","sequence","review","still","mj","fx"):
+    ROUTES[name]["optional_refs"].append("references/kling.md")
+from copy import deepcopy
+ROUTES["kling"] = deepcopy(ROUTES["director"])
+kl = ROUTES["kling"]
+kl["label"] = "可灵导演稿、参考分工、提交预检与回执诊断"
+kl["optional_refs"].remove("references/kling.md")
+kl["required_refs"].insert(0, "references/kling.md")
+kl["checks"].insert(0, "kling.py KLING.json EXEC.txt")
+kl["gates"].append("明确版权拒绝停止同方案，退款不代表原因，平台结果与成片分开验收")
+
 def resolve(task: str):
     if task not in ROUTES:
         raise ValueError(f"未知任务类型: {task}，可选: {', '.join(ROUTES)}")

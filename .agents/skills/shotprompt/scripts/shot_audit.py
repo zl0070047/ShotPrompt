@@ -47,6 +47,15 @@ def assess(b,p,text):
     for k in ('request','revision','format','weakest','retest'):
         need(present(b.get(k)), '缺少 '+k)
     need(type(b.get('narrative')) is bool,'须声明是否叙事')
+    if 'kling' in b or re.search('kling|可灵',str(b.get('platform','')),re.I):
+        import kling
+        cfg=b.get('kling')
+        if not isinstance(cfg,dict):
+            issues.append('可灵项目缺少 kling 配置')
+        else:
+            need(cfg.get('revision')==b.get('revision'),'可灵版次不一致')
+            need(cfg.get('seconds')==b.get('seconds'),'可灵时长不一致')
+            issues.extend(kling.inspect(cfg,text)['issues'])
     case=b.get('case',{})
     for k in ('source','scope','borrow','exclude','target'):
         need(present(case.get(k)),'缺少案例 '+k)

@@ -1,0 +1,10 @@
+{
+  "model":"演练模型","entry":"多参考演练","revision":"demo-01","seconds":6,
+  "rights":"original","basis":"虚构示例，原创小车与车库","output":"color",
+  "subjects":[{"appearance":"黄漆小车","position":"白线外","action":"后轮抓地"}],
+  "refs":[
+    {"id":"图1","kind":"line","role":"structure","use":"仅取车身线条","palette":"黄漆小车、银灰轮毂"},
+    {"id":"图2","kind":"board","role":"sequence","use":"只看动作顺序","single":"全屏单幅，无格线",
+     "cells":[{"slot":"左格","at":0,"cue":"左格车头停在白线外"},{"slot":"右格","at":5,"cue":"右格车尾越过门帘"}]}
+  ]
+}

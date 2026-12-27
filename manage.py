@@ -51,7 +51,7 @@ def render_cursor_rule():
         '---\n\n'
         '# ShotPrompt 影像提示词导演\n\n'
         '处理影像提示词、定妆、首帧、连续镜头、样片复核或双语字幕任务时：\n'
-        '1. 先运行 `python3 .agents/skills/shotprompt/scripts/route.py <still|mj|video|sequence|director|review|fx>` 获取最小必读文档清单与门禁。\n'
+        '1. 先运行 `python3 .agents/skills/shotprompt/scripts/route.py <still|mj|video|sequence|director|review|fx|kling>` 获取最小必读文档清单与门禁。\n'
         '2. 按清单读取 `.agents/skills/shotprompt/SKILL.md` 及对应 `references/*.md`。\n'
         '3. 严格执行画风确认门禁（未指定画风时先给候选并等待确认，优先于“只给词”）。\n'
         '4. 正式交付前运行 `scripts/check.py` 校验，并按 `references/review.md` 完成画面、IP 与创作质量三审，视频追加运动和摄影复核，按 per-shot.md 逐镜核稿，叙事另按 references/audience.md 核对首看理解度（无独立子智能体时明示单会话复核）。\n'
@@ -190,7 +190,8 @@ def test():
     subprocess.run([sys.executable,"-B",str(ROOT/SK/"scripts/test_longform.py")],check=True)
     single=subprocess.check_output([sys.executable,'-B',str(ROOT/SK/'scripts/director.py'),str(ROOT/SK/'references/chase45.json'),'--render'])
     subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/check.py'),'line'],input=single,check=True)
-    for task in ('still','mj','video','sequence','review','fx','director'):
+    subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/test_kling.py')],check=True)
+    for task in ('still','mj','video','sequence','review','fx','director','kling'):
         r_out=subprocess.run([sys.executable,'-B',str(ROOT/SK/'scripts/route.py'),task,'--json'],capture_output=True,text=True,check=True)
         payload=json.loads(r_out.stdout)
         require(payload['task']==task and payload['required_refs'],'路由输出异常 '+task)

@@ -1,8 +1,21 @@
-# ShotPrompt 2.5.0 ｜ 从一张角色图到完整分镜
+# ShotPrompt 2.6.0 ｜ 可灵提交预检与回执诊断
 
 用中文描述故事，拿到可复核的导演稿、按平台整理的单行提示词，或只修改其中一个镜头。适用于 Codex、Claude Code 和 Cursor。离线工具只检查与整理文字及素材，不连接创作账户、不扣积分、不生成视频。
 
-[v2.5.0 固定版本](https://github.com/zl0070047/ShotPrompt/tree/v2.5.0) · [下载项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/tags/v2.5.0.zip) · [导演手册](.agents/skills/shotprompt/references/director.md) · [45 秒样本](.agents/skills/shotprompt/references/chase45.json) · [画风库](.agents/skills/shotprompt/references/styles.md) · [审查流程](.agents/skills/shotprompt/references/review.md) · [回归案例](.agents/skills/shotprompt/references/regression.md)
+[v2.5.0 固定版本](https://github.com/zl0070047/ShotPrompt/tree/v2.5.0) · [下载项目 ZIP](https://github.com/zl0070047/ShotPrompt/archive/refs/heads/main.zip) · [导演手册](.agents/skills/shotprompt/references/director.md) · [45 秒样本](.agents/skills/shotprompt/references/chase45.json) · [画风库](.agents/skills/shotprompt/references/styles.md) · [审查流程](.agents/skills/shotprompt/references/review.md) · [回归案例](.agents/skills/shotprompt/references/regression.md)
+
+## 2.6.0 · 可灵提交预检与回执诊断
+
+[可灵手册](.agents/skills/shotprompt/references/kling.md) · [示例配置](.agents/skills/shotprompt/references/kling-demo.json) · [示例输入](.agents/skills/shotprompt/references/kling-demo.txt)
+
+新增主体可见特征、单色结构图与首帧设色、分镜格位和时序检查。可灵项目沿用 2.5.0 完整长稿和逐镜审查，另核对来源、任务详情、入口与实际参数。只读离线运行，无自动提交、审核规避或成功率承诺。旧项目可按旧格式复测。
+
+```sh
+python3 manage.py test
+cd .agents/skills/shotprompt
+python3 scripts/route.py kling
+python3 scripts/kling.py references/kling-demo.json references/kling-demo.txt
+```
 
 ## 2.5.0 · 完整导演长稿与全文核对
 

@@ -1,4 +1,6 @@
-# ShotPrompt 独立工作区
+# ShotPrompt 2.6.0 独立工作区
+
+可灵或 Kling 的创作、返修和失败诊断先读 references/kling.md。写词按主体可见特征、线稿与设色分工、分镜板格位与时序核对。BRIEF.json 声明 platform 为 kling 并附 kling 对象，执行 scripts/route.py kling 与原有逐镜检查。先核对任务详情和素材使用依据。版权拒绝停止同方案重试，未知回执不得猜测。本地检查不预测平台审核。
 
 叙事视频和回片在原三审之外，按 references/audience.md 调度独立只读 shotprompt_audience。先在全新上下文仅给观众可见可闻的材料，取得一句话复述后再核对五问，缺专用角色时可用无历史的通用只读审查员代审并注明。无法独立执行须标自检。关键因果退回须修订，稿件推演不能替代实片验收。
 

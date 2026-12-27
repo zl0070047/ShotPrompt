@@ -1,4 +1,4 @@
 interface:
   display_name: "ShotPrompt 影像提示词导演"
-  short_description: "支持单图长视频、导演稿、定妆与连续分镜，核对动作容量、声音和角色状态"
+  short_description: "支持可灵预检、回执诊断、单图与分镜板、导演稿和逐镜审查"
   default_prompt: "用 $shotprompt 根据参考图写一条 MJ 首帧和一段 5 秒视频提示词，保留原构图。"
